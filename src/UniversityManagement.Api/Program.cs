@@ -1,13 +1,18 @@
 using UniversityManagement.Api;
+using UniversityManagement.Domain;
 using UniversityManagement.Domain.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddOpenApi();
 builder.Services.AddSingleton<UniversityStore>();
 builder.Services.AddSingleton<IStudentNotifier, ConsoleStudentNotifier>();
 builder.Services.AddTransient<EnrollmentApplicationService>();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi();
 
 app.MapGet("/enrollments", (UniversityStore store) =>
 {
@@ -34,8 +39,19 @@ app.MapPost("/enrollments", (CreateEnrollmentRequest request, UniversityStore st
     if (course == null)
         return Results.NotFound(new ErrorResponse("Курс не знайдено."));
 
-    var entry = store.Enroll(request.StudentName, request.StudentEmail, course);
-    return Results.Created($"/enrollments/{entry.Enrollment.Id}", EnrollmentResponse.From(entry));
+    try
+    {
+        var entry = store.Enroll(request.StudentName, request.StudentEmail, course);
+        return Results.Created($"/enrollments/{entry.Enrollment.Id}", EnrollmentResponse.From(entry));
+    }
+    catch (ArgumentException)
+    {
+        return Results.BadRequest(new ErrorResponse("Потрібні коректні ім'я та email студента."));
+    }
+    catch (DomainRuleViolationException ex)
+    {
+        return Results.Conflict(new ErrorResponse(ex.Message));
+    }
 });
 
 app.MapPost("/enrollments/{id:guid}/grade", (Guid id, GradeRequest request, UniversityStore store, EnrollmentApplicationService service) =>
@@ -44,8 +60,19 @@ app.MapPost("/enrollments/{id:guid}/grade", (Guid id, GradeRequest request, Univ
     if (entry == null)
         return Results.NotFound(new ErrorResponse("Зарахування не знайдено."));
 
-    service.AssignGrade(entry.Enrollment, request.Score);
-    return Results.Ok(EnrollmentResponse.From(entry));
+    try
+    {
+        service.AssignGrade(entry.Enrollment, request.Score);
+        return Results.Ok(EnrollmentResponse.From(entry));
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        return Results.BadRequest(new ErrorResponse("Оцінка має бути від 0 до 100."));
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new ErrorResponse(ex.Message));
+    }
 });
 
 app.Run();
