@@ -5,6 +5,15 @@
 ### 1. Список зарахувань
 GET {{host}}/enrollments
 
+### 1а. Лише активні зарахування (фільтр, додаткове завдання)
+GET {{host}}/enrollments?status=Active
+
+### 1б. Лише завершені зарахування
+GET {{host}}/enrollments?status=Completed
+
+### 1в. Невідомий статус (очікуємо 400)
+GET {{host}}/enrollments?status=Wrong
+
 ### 2. Створити зарахування (очікуємо 201)
 POST {{host}}/enrollments
 Content-Type: application/json

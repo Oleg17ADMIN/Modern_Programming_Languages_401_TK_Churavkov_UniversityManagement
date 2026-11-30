@@ -14,12 +14,22 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
-app.MapGet("/enrollments", (UniversityStore store) =>
+app.MapGet("/enrollments", (string? status, UniversityStore store) =>
 {
+    EnrollmentStatus? filter = null;
+    if (status != null)
+    {
+        if (!Enum.TryParse<EnrollmentStatus>(status, true, out var parsed) || !Enum.IsDefined(parsed))
+            return Results.BadRequest(new ErrorResponse("Невідомий статус. Допустимі: Active, Completed, Failed, Cancelled."));
+
+        filter = parsed;
+    }
+
     var list = new List<EnrollmentResponse>();
     foreach (var entry in store.GetEnrollments())
     {
-        list.Add(EnrollmentResponse.From(entry));
+        if (filter == null || entry.Enrollment.Status == filter)
+            list.Add(EnrollmentResponse.From(entry));
     }
     return Results.Ok(list);
 });
