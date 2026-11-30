@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/UniversityManagement.Api/UniversityManagement.Api.csproj" />
     <Project Path="src/UniversityManagement.App/UniversityManagement.App.csproj" />
     <Project Path="src/UniversityManagement.Domain/UniversityManagement.Domain.csproj" />
   </Folder>
