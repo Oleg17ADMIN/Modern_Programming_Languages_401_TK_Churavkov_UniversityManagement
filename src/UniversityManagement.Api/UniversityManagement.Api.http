@@ -1,0 +1,65 @@
+@host = http://localhost:5080
+@enrollmentId = встав-сюди-id-нового-зарахування
+@completedId = встав-сюди-id-зарахування-зі-статусом-Completed
+
+### 1. Список зарахувань
+GET {{host}}/enrollments
+
+### 1а. Лише активні зарахування (фільтр, додаткове завдання)
+GET {{host}}/enrollments?status=Active
+
+### 1б. Лише завершені зарахування
+GET {{host}}/enrollments?status=Completed
+
+### 1в. Невідомий статус (очікуємо 400)
+GET {{host}}/enrollments?status=Wrong
+
+### 2. Створити зарахування (очікуємо 201)
+POST {{host}}/enrollments
+Content-Type: application/json
+
+{
+  "studentName": "Олег Чураков",
+  "studentEmail": "oleg@example.com",
+  "courseCode": "CS-401"
+}
+
+### 3. Те саме зарахування вдруге (очікуємо 409)
+POST {{host}}/enrollments
+Content-Type: application/json
+
+{
+  "studentName": "Олег Чураков",
+  "studentEmail": "oleg@example.com",
+  "courseCode": "CS-401"
+}
+
+### 4. Одне зарахування за id (очікуємо 200)
+GET {{host}}/enrollments/{{enrollmentId}}
+
+### 5. Зарахування, якого немає (очікуємо 404)
+GET {{host}}/enrollments/00000000-0000-0000-0000-000000000001
+
+### 6. Призначити оцінку 85 (очікуємо 200)
+POST {{host}}/enrollments/{{enrollmentId}}/grade
+Content-Type: application/json
+
+{
+  "score": 85
+}
+
+### 7. Оцінка поза діапазоном (очікуємо 400)
+POST {{host}}/enrollments/{{enrollmentId}}/grade
+Content-Type: application/json
+
+{
+  "score": 150
+}
+
+### 8. Оцінка для завершеного зарахування (очікуємо 409)
+POST {{host}}/enrollments/{{completedId}}/grade
+Content-Type: application/json
+
+{
+  "score": 90
+}

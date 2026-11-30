@@ -2,6 +2,7 @@ namespace UniversityManagement.Domain;
 
 public class Enrollment
 {
+    public Guid Id { get; } = Guid.NewGuid();
     public Student Student { get; }
     public double Grade { get; private set; }
     public bool HasGrade { get; private set; }   // чи виставлено оцінку (потрібно, щоб не завершити запис без оцінки)
