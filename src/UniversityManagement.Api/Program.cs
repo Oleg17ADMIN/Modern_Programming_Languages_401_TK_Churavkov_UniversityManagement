@@ -27,13 +27,19 @@ app.MapGet("/enrollments", async (string? status, UniversityDbContext db, Cancel
         filter = parsed;
     }
 
-    var rows = await db.Enrollments.Include(e => e.Course).ToListAsync(cancellationToken);
+    IQueryable<EnrollmentRow> query = db.Enrollments.AsNoTracking().Include(e => e.Course);
+    if (filter != null)
+    {
+        var wanted = filter.Value;
+        query = query.Where(e => e.Status == wanted);
+    }
+
+    var rows = await query.ToListAsync(cancellationToken);
 
     var list = new List<EnrollmentResponse>();
     foreach (var row in rows)
     {
-        if (filter == null || row.Status == filter)
-            list.Add(EnrollmentResponse.From(row));
+        list.Add(EnrollmentResponse.From(row));
     }
     return Results.Ok(list);
 });
