@@ -208,3 +208,7 @@ FakesAssemblies/
 
 # JetBrains Rider
 *.sln.iml
+# SQLite local database
+*.db
+*.db-shm
+*.db-wal

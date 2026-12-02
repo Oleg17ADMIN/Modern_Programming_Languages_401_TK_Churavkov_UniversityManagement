@@ -8,21 +8,22 @@ public record ErrorResponse(string Error);
 
 public record EnrollmentResponse(Guid Id, string StudentName, string CourseCode, string CourseName, string Status, double? Grade)
 {
-    public static EnrollmentResponse From(EnrollmentEntry entry)
+    public static EnrollmentResponse From(EnrollmentRow row)
     {
-        var enrollment = entry.Enrollment;
-        var course = entry.Course;
-
-        double? grade = null;
-        if (enrollment.HasGrade)
-            grade = enrollment.Grade;
+        string courseCode = "";
+        string courseName = "";
+        if (row.Course != null)
+        {
+            courseCode = row.Course.Code;
+            courseName = row.Course.Name;
+        }
 
         return new EnrollmentResponse(
-            enrollment.Id,
-            enrollment.Student.Name,
-            $"{course.Code.Department}-{course.Code.Number}",
-            course.Name,
-            enrollment.Status.ToString(),
-            grade);
+            row.Id,
+            row.StudentName,
+            courseCode,
+            courseName,
+            row.Status.ToString(),
+            row.FinalGrade);
     }
 }
