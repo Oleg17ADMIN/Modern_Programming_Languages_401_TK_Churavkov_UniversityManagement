@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using UniversityManagement.Api;
 using UniversityManagement.Domain;
 using UniversityManagement.Domain.Application;
@@ -5,6 +6,8 @@ using UniversityManagement.Domain.Application;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<UniversityDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton<UniversityStore>();
 builder.Services.AddSingleton<IStudentNotifier, ConsoleStudentNotifier>();
 builder.Services.AddTransient<EnrollmentApplicationService>();
